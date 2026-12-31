@@ -1,0 +1,405 @@
+/*
+ * Roam UI, a quiet look for Pi Roam.
+ *
+ * Every rule is keyed on `html[data-roam-ui]`, which web.tsx sets while the plugin is on. Colours are Flexoki
+ * (Steph Ango, MIT, see LICENSE-Flexoki), mapped onto Pi Roam's own semantic tokens in a light block and a dark
+ * block, so every plugin's screens follow the light, dark and system choice already in Pi.
+ */
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Tokens
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+html:root[data-roam-ui] {
+	/* Paper and ink. */
+	--semantic-color-background-canvas: #fffcf0;
+	--roam-ui-selection: #cecdc3;
+	--semantic-color-background-surface: #f2f0e5;
+	--semantic-color-background-activity: rgb(16 15 15 / 0.04);
+	--semantic-color-background-backdrop: rgb(16 15 15 / 0.16);
+	--semantic-color-background-scrim: rgb(16 15 15 / 0.5);
+	--semantic-color-background-scrim-hover: rgb(16 15 15 / 0.12);
+	--semantic-color-background-skeleton: #e6e4d9;
+	--semantic-color-background-media: #100f0f;
+
+	/* Text. */
+	--semantic-color-text-primary: #100f0f;
+	--semantic-color-text-secondary: #575653;
+	--semantic-color-text-link: #205ea6;
+	--semantic-color-text-information: var(--semantic-color-text-link);
+	--semantic-color-text-positive: #536907;
+	--semantic-color-text-negative: #af3029;
+	--semantic-color-text-warning: #7a5c01;
+	--semantic-color-text-on-primary-fill: #fffcf0;
+	--semantic-color-text-on-secondary-fill: #575653;
+	--semantic-color-text-on-secondary-fill-information: #1a4f8c;
+	--semantic-color-text-on-secondary-fill-negative: #942822;
+	--semantic-color-text-on-secondary-fill-positive: #3d4c07;
+	--semantic-color-text-on-secondary-fill-warning: #664d01;
+	--semantic-color-text-on-inverse-fill: #fffcf0;
+	--semantic-color-text-on-media: #fffcf0;
+
+	/* Code. */
+	--semantic-color-text-code: #1c1b1a;
+	--semantic-color-text-code-comment: #575653;
+	--semantic-color-text-code-function: #664d01;
+	--semantic-color-text-code-keyword: #205ea6;
+	--semantic-color-text-code-number: #536907;
+	--semantic-color-text-code-punctuation: #575653;
+	--semantic-color-text-code-string: #af3029;
+	--semantic-color-text-code-type: #5e409d;
+	--semantic-color-text-code-variable: #1c6c66;
+
+	/* Who is speaking. */
+	--semantic-color-text-message-sender-1: #205ea6;
+	--semantic-color-text-message-sender-2: #af3029;
+	--semantic-color-text-message-sender-3: #536907;
+	--semantic-color-text-message-sender-4: #5e409d;
+	--semantic-color-text-message-sender-5: #1c6c66;
+	--semantic-color-text-message-sender-6: #8e6b01;
+
+	/* Fills: primary actions in the dark steps of each ink, so paper text reads on every state of every one. */
+	--semantic-color-background-fill-primary: #205ea6;
+	--semantic-color-background-fill-primary-hover: #1a4f8c;
+	--semantic-color-background-fill-primary-active: #163b66;
+	--semantic-color-background-fill-primary-information: #205ea6;
+	--semantic-color-background-fill-primary-information-hover: #1a4f8c;
+	--semantic-color-background-fill-primary-information-active: #163b66;
+	--semantic-color-background-fill-primary-negative: #af3029;
+	--semantic-color-background-fill-primary-negative-hover: #942822;
+	--semantic-color-background-fill-primary-negative-active: #6c201c;
+	--semantic-color-background-fill-primary-positive: #536907;
+	--semantic-color-background-fill-primary-positive-hover: #3d4c07;
+	--semantic-color-background-fill-primary-positive-active: #313d07;
+	--semantic-color-background-fill-primary-warning: #8e6b01;
+	--semantic-color-background-fill-primary-warning-hover: #664d01;
+	--semantic-color-background-fill-primary-warning-active: #503d02;
+	--semantic-color-background-fill-primary-neutral: #575653;
+	--semantic-color-background-fill-primary-neutral-hover: #6f6e69;
+	--semantic-color-background-fill-primary-neutral-active: #403e3c;
+
+	/* Fills: secondary. */
+	--semantic-color-background-fill-secondary: #e6e4d9;
+	--semantic-color-background-fill-secondary-hover: #dad8ce;
+	--semantic-color-background-fill-secondary-active: #cecdc3;
+	--semantic-color-background-fill-secondary-information: #e1eceb;
+	--semantic-color-background-fill-secondary-information-hover: #c6dde8;
+	--semantic-color-background-fill-secondary-information-active: #abcfe2;
+	--semantic-color-background-fill-secondary-negative: #ffe1d5;
+	--semantic-color-background-fill-secondary-negative-hover: #ffcabb;
+	--semantic-color-background-fill-secondary-negative-active: #fdb2a2;
+	--semantic-color-background-fill-secondary-positive: #edeecf;
+	--semantic-color-background-fill-secondary-positive-hover: #dde2b2;
+	--semantic-color-background-fill-secondary-positive-active: #cdd597;
+	--semantic-color-background-fill-secondary-warning: #faeec6;
+	--semantic-color-background-fill-secondary-warning-hover: #f6e2a0;
+	--semantic-color-background-fill-secondary-warning-active: #f1d67e;
+
+	/* Fills: selected, inverse. */
+	--semantic-color-background-fill-selected: #205ea6;
+	--semantic-color-background-fill-selected-hover: #1a4f8c;
+	--semantic-color-background-fill-selected-active: #163b66;
+	--semantic-color-icon-on-selected-fill: #fffcf0;
+	--semantic-color-background-fill-inverse: #100f0f;
+	--semantic-color-background-fill-inverse-hover: #282726;
+	--semantic-color-background-fill-inverse-active: #403e3c;
+
+	/* Fills: ghost, the faint tints behind quiet controls. Neutral for ordinary controls, an ink tint only for meaning. */
+	--semantic-color-background-fill-ghost-hover: rgb(16 15 15 / 0.05);
+	--semantic-color-background-fill-ghost-active: rgb(16 15 15 / 0.09);
+	--semantic-color-background-fill-ghost-neutral-hover: rgb(16 15 15 / 0.05);
+	--semantic-color-background-fill-ghost-neutral-active: rgb(16 15 15 / 0.09);
+	--semantic-color-background-fill-ghost-information-hover: rgb(32 94 166 / 0.08);
+	--semantic-color-background-fill-ghost-information-active: rgb(32 94 166 / 0.14);
+	--semantic-color-background-fill-ghost-negative-hover: rgb(175 48 41 / 0.08);
+	--semantic-color-background-fill-ghost-negative-active: rgb(175 48 41 / 0.14);
+	--semantic-color-background-fill-ghost-positive-hover: rgb(83 105 7 / 0.08);
+	--semantic-color-background-fill-ghost-positive-active: rgb(83 105 7 / 0.14);
+	--semantic-color-background-fill-ghost-warning-hover: rgb(142 107 1 / 0.08);
+	--semantic-color-background-fill-ghost-warning-active: rgb(142 107 1 / 0.14);
+
+	/* Lines. */
+	--semantic-color-border-edge: rgb(16 15 15 / 0.1);
+	--semantic-color-border-primary: #878580;
+	--semantic-color-border-secondary: #e6e4d9;
+	--semantic-color-border-information: #205ea6;
+	--semantic-color-border-negative: #af3029;
+	--semantic-color-border-positive: #536907;
+	--semantic-color-border-warning: #8e6b01;
+
+	/* Focus. */
+	--semantic-color-focus-ring: #205ea6;
+	--semantic-color-focus-halo: rgb(32 94 166 / 0.28);
+	--semantic-color-focus-ring-negative: #af3029;
+	--semantic-color-focus-halo-negative: rgb(175 48 41 / 0.28);
+	--semantic-color-focus-ring-positive: #536907;
+	--semantic-color-focus-ring-warning: #8e6b01;
+
+	/* Switches. */
+	--semantic-color-background-switch: #878580;
+	--semantic-color-background-switch-knob: #fffcf0;
+
+	/* A narrower rail by default; a width the person dragged stays their own. */
+	--rail-width: 16.5rem;
+}
+
+/* Dark: the same tokens in Flexoki's ink. Two blocks, as Pi Roam's own tokens.css does: one for a device in dark
+   mode and one for Pi's own Dark choice, so each token's value changes with the scheme. */
+@media (prefers-color-scheme: dark) {
+	html:root[data-roam-ui]:not([data-color-scheme]) {
+		--semantic-color-background-canvas: #100f0f;
+		--roam-ui-selection: #403e3c;
+		--semantic-color-background-surface: #1c1b1a;
+		--semantic-color-background-activity: rgb(206 205 195 / 0.04);
+		--semantic-color-background-backdrop: rgb(0 0 0 / 0.5);
+		--semantic-color-background-scrim: rgb(0 0 0 / 0.6);
+		--semantic-color-background-scrim-hover: rgb(206 205 195 / 0.12);
+		--semantic-color-background-skeleton: #282726;
+		--semantic-color-text-primary: #cecdc3;
+		--semantic-color-text-secondary: #9f9d96;
+		--semantic-color-text-link: #66a0c8;
+		--semantic-color-text-positive: #879a39;
+		--semantic-color-text-negative: #e8705f;
+		--semantic-color-text-warning: #d0a215;
+		--semantic-color-text-on-secondary-fill: #b7b5ac;
+		--semantic-color-text-on-secondary-fill-information: #92bfdb;
+		--semantic-color-text-on-secondary-fill-negative: #fdb2a2;
+		--semantic-color-text-on-secondary-fill-positive: #a0af54;
+		--semantic-color-text-on-secondary-fill-warning: #dfb431;
+		--semantic-color-text-on-inverse-fill: #100f0f;
+		--semantic-color-text-code: #cecdc3;
+		--semantic-color-text-code-comment: #9f9d96;
+		--semantic-color-text-code-function: #d0a215;
+		--semantic-color-text-code-keyword: #66a0c8;
+		--semantic-color-text-code-number: #879a39;
+		--semantic-color-text-code-punctuation: #9f9d96;
+		--semantic-color-text-code-string: #e8705f;
+		--semantic-color-text-code-type: #a699d0;
+		--semantic-color-text-code-variable: #5abdac;
+		--semantic-color-text-message-sender-1: #66a0c8;
+		--semantic-color-text-message-sender-2: #e8705f;
+		--semantic-color-text-message-sender-3: #879a39;
+		--semantic-color-text-message-sender-4: #a699d0;
+		--semantic-color-text-message-sender-5: #5abdac;
+		--semantic-color-text-message-sender-6: #d0a215;
+		--semantic-color-background-fill-secondary: #282726;
+		--semantic-color-background-fill-secondary-hover: #343331;
+		--semantic-color-background-fill-secondary-active: #403e3c;
+		--semantic-color-background-fill-secondary-information: #101a24;
+		--semantic-color-background-fill-secondary-information-hover: #12253b;
+		--semantic-color-background-fill-secondary-information-active: #133051;
+		--semantic-color-background-fill-secondary-negative: #261312;
+		--semantic-color-background-fill-secondary-negative-hover: #3e1715;
+		--semantic-color-background-fill-secondary-negative-active: #551b18;
+		--semantic-color-background-fill-secondary-positive: #1a1e0c;
+		--semantic-color-background-fill-secondary-positive-hover: #252d09;
+		--semantic-color-background-fill-secondary-positive-active: #313d07;
+		--semantic-color-background-fill-secondary-warning: #241e08;
+		--semantic-color-background-fill-secondary-warning-hover: #3a2d04;
+		--semantic-color-background-fill-secondary-warning-active: #503d02;
+		--semantic-color-background-fill-inverse: #e6e4d9;
+		--semantic-color-background-fill-inverse-hover: #dad8ce;
+		--semantic-color-background-fill-inverse-active: #cecdc3;
+		--semantic-color-background-fill-ghost-hover: rgb(206 205 195 / 0.07);
+		--semantic-color-background-fill-ghost-active: rgb(206 205 195 / 0.12);
+		--semantic-color-background-fill-ghost-neutral-hover: rgb(206 205 195 / 0.07);
+		--semantic-color-background-fill-ghost-neutral-active: rgb(206 205 195 / 0.12);
+		--semantic-color-background-fill-ghost-information-hover: rgb(102 160 200 / 0.12);
+		--semantic-color-background-fill-ghost-information-active: rgb(102 160 200 / 0.2);
+		--semantic-color-background-fill-ghost-negative-hover: rgb(232 112 95 / 0.12);
+		--semantic-color-background-fill-ghost-negative-active: rgb(232 112 95 / 0.2);
+		--semantic-color-background-fill-ghost-positive-hover: rgb(135 154 57 / 0.14);
+		--semantic-color-background-fill-ghost-positive-active: rgb(135 154 57 / 0.22);
+		--semantic-color-background-fill-ghost-warning-hover: rgb(208 162 21 / 0.14);
+		--semantic-color-background-fill-ghost-warning-active: rgb(208 162 21 / 0.22);
+		--semantic-color-border-edge: rgb(206 205 195 / 0.12);
+		--semantic-color-border-primary: #6f6e69;
+		--semantic-color-border-secondary: #282726;
+		--semantic-color-border-information: #4385be;
+		--semantic-color-border-negative: #d14d41;
+		--semantic-color-border-positive: #879a39;
+		--semantic-color-border-warning: #d0a215;
+		--semantic-color-focus-ring: #4385be;
+		--semantic-color-focus-halo: rgb(67 133 190 / 0.5);
+		--semantic-color-focus-ring-negative: #d14d41;
+		--semantic-color-focus-halo-negative: rgb(209 77 65 / 0.5);
+		--semantic-color-focus-ring-positive: #879a39;
+		--semantic-color-focus-ring-warning: #d0a215;
+		--semantic-color-background-switch: #6f6e69;
+		--semantic-color-background-switch-knob: #e6e4d9;
+	}
+}
+
+html:root[data-roam-ui][data-color-scheme="dark"] {
+	--semantic-color-background-canvas: #100f0f;
+	--roam-ui-selection: #403e3c;
+	--semantic-color-background-surface: #1c1b1a;
+	--semantic-color-background-activity: rgb(206 205 195 / 0.04);
+	--semantic-color-background-backdrop: rgb(0 0 0 / 0.5);
+	--semantic-color-background-scrim: rgb(0 0 0 / 0.6);
+	--semantic-color-background-scrim-hover: rgb(206 205 195 / 0.12);
+	--semantic-color-background-skeleton: #282726;
+	--semantic-color-text-primary: #cecdc3;
+	--semantic-color-text-secondary: #9f9d96;
+	--semantic-color-text-link: #66a0c8;
+	--semantic-color-text-positive: #879a39;
+	--semantic-color-text-negative: #e8705f;
+	--semantic-color-text-warning: #d0a215;
+	--semantic-color-text-on-secondary-fill: #b7b5ac;
+	--semantic-color-text-on-secondary-fill-information: #92bfdb;
+	--semantic-color-text-on-secondary-fill-negative: #fdb2a2;
+	--semantic-color-text-on-secondary-fill-positive: #a0af54;
+	--semantic-color-text-on-secondary-fill-warning: #dfb431;
+	--semantic-color-text-on-inverse-fill: #100f0f;
+	--semantic-color-text-code: #cecdc3;
+	--semantic-color-text-code-comment: #9f9d96;
+	--semantic-color-text-code-function: #d0a215;
+	--semantic-color-text-code-keyword: #66a0c8;
+	--semantic-color-text-code-number: #879a39;
+	--semantic-color-text-code-punctuation: #9f9d96;
+	--semantic-color-text-code-string: #e8705f;
+	--semantic-color-text-code-type: #a699d0;
+	--semantic-color-text-code-variable: #5abdac;
+	--semantic-color-text-message-sender-1: #66a0c8;
+	--semantic-color-text-message-sender-2: #e8705f;
+	--semantic-color-text-message-sender-3: #879a39;
+	--semantic-color-text-message-sender-4: #a699d0;
+	--semantic-color-text-message-sender-5: #5abdac;
+	--semantic-color-text-message-sender-6: #d0a215;
+	--semantic-color-background-fill-secondary: #282726;
+	--semantic-color-background-fill-secondary-hover: #343331;
+	--semantic-color-background-fill-secondary-active: #403e3c;
+	--semantic-color-background-fill-secondary-information: #101a24;
+	--semantic-color-background-fill-secondary-information-hover: #12253b;
+	--semantic-color-background-fill-secondary-information-active: #133051;
+	--semantic-color-background-fill-secondary-negative: #261312;
+	--semantic-color-background-fill-secondary-negative-hover: #3e1715;
+	--semantic-color-background-fill-secondary-negative-active: #551b18;
+	--semantic-color-background-fill-secondary-positive: #1a1e0c;
+	--semantic-color-background-fill-secondary-positive-hover: #252d09;
+	--semantic-color-background-fill-secondary-positive-active: #313d07;
+	--semantic-color-background-fill-secondary-warning: #241e08;
+	--semantic-color-background-fill-secondary-warning-hover: #3a2d04;
+	--semantic-color-background-fill-secondary-warning-active: #503d02;
+	--semantic-color-background-fill-inverse: #e6e4d9;
+	--semantic-color-background-fill-inverse-hover: #dad8ce;
+	--semantic-color-background-fill-inverse-active: #cecdc3;
+	--semantic-color-background-fill-ghost-hover: rgb(206 205 195 / 0.07);
+	--semantic-color-background-fill-ghost-active: rgb(206 205 195 / 0.12);
+	--semantic-color-background-fill-ghost-neutral-hover: rgb(206 205 195 / 0.07);
+	--semantic-color-background-fill-ghost-neutral-active: rgb(206 205 195 / 0.12);
+	--semantic-color-background-fill-ghost-information-hover: rgb(102 160 200 / 0.12);
+	--semantic-color-background-fill-ghost-information-active: rgb(102 160 200 / 0.2);
+	--semantic-color-background-fill-ghost-negative-hover: rgb(232 112 95 / 0.12);
+	--semantic-color-background-fill-ghost-negative-active: rgb(232 112 95 / 0.2);
+	--semantic-color-background-fill-ghost-positive-hover: rgb(135 154 57 / 0.14);
+	--semantic-color-background-fill-ghost-positive-active: rgb(135 154 57 / 0.22);
+	--semantic-color-background-fill-ghost-warning-hover: rgb(208 162 21 / 0.14);
+	--semantic-color-background-fill-ghost-warning-active: rgb(208 162 21 / 0.22);
+	--semantic-color-border-edge: rgb(206 205 195 / 0.12);
+	--semantic-color-border-primary: #6f6e69;
+	--semantic-color-border-secondary: #282726;
+	--semantic-color-border-information: #4385be;
+	--semantic-color-border-negative: #d14d41;
+	--semantic-color-border-positive: #879a39;
+	--semantic-color-border-warning: #d0a215;
+	--semantic-color-focus-ring: #4385be;
+	--semantic-color-focus-halo: rgb(67 133 190 / 0.5);
+	--semantic-color-focus-ring-negative: #d14d41;
+	--semantic-color-focus-halo-negative: rgb(209 77 65 / 0.5);
+	--semantic-color-focus-ring-positive: #879a39;
+	--semantic-color-focus-ring-warning: #d0a215;
+	--semantic-color-background-switch: #6f6e69;
+	--semantic-color-background-switch-knob: #e6e4d9;
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Reading: a measured column, set in the serif that Pi Roam already ships
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+html:root[data-roam-ui] {
+	/* A narrower content width: the transcript column, settings and people pages follow the medium one, documents
+	   and file views the text one. */
+	--semantic-dimension-size-max-width-content-medium: 38rem;
+	--semantic-dimension-size-max-width-text: 38rem;
+	/* Running text: 17px on 1.6, for documents and chat answers alike. */
+	--semantic-typography-prose-primary-font-size: 1.0625rem;
+	--semantic-typography-prose-primary-line-height: 1.6;
+}
+
+/* Chat answers are set in the serif; the interface around them keeps the sans. */
+html[data-roam-ui] [data-transcript-answer] [data-transcript-markdown] {
+	--semantic-typography-prose-primary-font-family: var(--primitive-font-family-serif);
+	--semantic-typography-prose-secondary-font-family: var(--primitive-font-family-serif);
+}
+
+/* Home's greeting reads as a masthead, not a headline. */
+html[data-roam-ui] [data-home-welcome] h1 {
+	font-family: var(--primitive-font-family-serif);
+	font-size: 2.25rem;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	line-height: 1.15;
+}
+
+/* On a phone the masthead steps down so a long name still fits the room Pi keeps for it. */
+@media (width < 48rem) {
+	html[data-roam-ui] [data-home-welcome] h1 {
+		font-size: 1.75rem;
+	}
+}
+
+/* ------------------------------------------------------------------------------------------------------------------
+ * Chrome
+ * ---------------------------------------------------------------------------------------------------------------- */
+
+/* The composer is a sheet of paper on the page: a hairline edge at rest, an accent edge while writing. */
+html[data-roam-ui] [data-composer-field] {
+	--composer-radius: 0.75rem;
+	background: var(--semantic-color-background-canvas);
+}
+
+@media (hover: hover) {
+	html[data-roam-ui] [data-composer-field]:hover:not([data-disabled]) {
+		background: var(--semantic-color-background-canvas);
+		border-color: var(--semantic-color-border-primary);
+	}
+}
+
+html[data-roam-ui] [data-composer-field]:focus-within {
+	border-color: var(--semantic-color-border-information);
+}
+
+/* Home's tiles: the glyphs stay the brand's; the name after it drops to a calmer weight and the corner opens to
+   the same 12px as the composer. */
+html[data-roam-ui] [data-app-tile] {
+	border-radius: 0.75rem;
+}
+
+html[data-roam-ui] [data-app-tile] > [data-glyph] + span {
+	font-size: 1rem;
+	font-weight: 500;
+	letter-spacing: -0.005em;
+}
+
+/* The start screen's question is a heading to read, not a label to shout. */
+html[data-roam-ui] [data-coding-start-composer] h2 {
+	font-family: var(--primitive-font-family-serif);
+	font-size: 1.75rem;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+}
+
+/* A message's bubble is a sheet too: the composer's corners, the paper's tint. The bubble is the message's first
+   child (Elanor's Message.Root > Bubble). */
+html[data-roam-ui] [data-transcript-user] > :first-child {
+	border-radius: 0.75rem;
+}
+
+/* Selected text: a warm grey, quieter than the browser's blue, and the page's own ink so a selected link stays
+   readable. The lowest specificity a pseudo-element allows, so a view's own selection (a terminal's) still wins. */
+:where(html[data-roam-ui]) ::selection {
+	background: var(--roam-ui-selection);
+	color: var(--semantic-color-text-primary);
+}
