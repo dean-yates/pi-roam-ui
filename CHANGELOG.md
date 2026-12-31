@@ -1,3 +1,9 @@
+## [0.1.2]
+
+### Changed
+
+- Home's monogram and panel headings (Models, and the rest) set in the serif, like the greeting.
+
 ## [0.1.1]
 
 ### Changed

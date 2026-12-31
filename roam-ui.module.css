@@ -346,6 +346,20 @@ html[data-roam-ui] [data-home-welcome] h1 {
 	}
 }
 
+/* Home's monogram is a bookplate letter in the serif. */
+html[data-roam-ui] [data-person-initial][data-size="large"] {
+	font-family: var(--primitive-font-family-serif);
+	font-weight: 400;
+}
+
+/* Home's panel headings (Models, and the rest) read in the serif too, like the greeting. */
+html[data-roam-ui] [data-act-head] h2 {
+	font-family: var(--primitive-font-family-serif);
+	font-size: 1.25rem;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+}
+
 /* ------------------------------------------------------------------------------------------------------------------
  * Chrome
  * ---------------------------------------------------------------------------------------------------------------- */
