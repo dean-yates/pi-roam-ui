@@ -138,9 +138,6 @@ html:root[data-roam-ui] {
 	/* Switches. */
 	--semantic-color-background-switch: #878580;
 	--semantic-color-background-switch-knob: #fffcf0;
-
-	/* A narrower rail by default; a width the person dragged stays their own. */
-	--rail-width: 16.5rem;
 }
 
 /* Dark: the same tokens in Flexoki's ink. Two blocks, as Pi Roam's own tokens.css does: one for a device in dark
@@ -368,6 +365,29 @@ html[data-roam-ui] [data-composer-field] {
 
 html[data-roam-ui] [data-composer-field]:focus-within {
 	border-color: var(--semantic-color-border-information);
+}
+
+/* The rail: a little more air than Pi's default density, at Pi's own width (no --rail-width here, so a name keeps
+   the room Pi gives it). Rows stand 36px tall on a desktop, the pinned rows, the sessions and the places sit apart,
+   and the icons are quieter than the words. */
+@media (width >= 48rem) {
+	html[data-roam-ui] [data-coding-rail] [data-coding-item] > div {
+		min-block-size: 2.25rem;
+	}
+}
+
+html[data-roam-ui] [data-coding-rail] {
+	--semantic-color-icon-secondary: var(--semantic-color-border-primary);
+}
+
+html[data-roam-ui] [data-coding-section] + [data-coding-section] {
+	margin-block-start: 0.75rem;
+}
+
+/* A gap after the pinned rows and after the sessions: the row before the first row of the next group. */
+html[data-roam-ui] [data-coding-rail] li:not([data-coding-item-of]):has(+ li[data-coding-item-of]),
+html[data-roam-ui] [data-coding-rail] li[data-coding-item-of="session"]:has(+ li[data-coding-item-of="place"]) {
+	margin-block-end: 0.5rem;
 }
 
 /* Home's tiles: the glyphs stay the brand's; the name after it drops to a calmer weight and the corner opens to

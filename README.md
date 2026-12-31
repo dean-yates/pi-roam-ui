@@ -31,7 +31,7 @@ Turn it off and on from the Plugins page, or with `pi-roam plugin off dean.roamu
 - Reading: answers and documents in Niphra Serif at 17px on a 1.6 line height, in a 38rem text column.
 - Home and the start screen: the greeting and the start screen's question are set in the serif, and the app tile names drop to a calmer weight.
 - Composer: a sheet of paper with a hairline edge, 12px corners, and an accent edge while you write.
-- Rail: 16.5rem wide by default; dragging it still sets your own width.
+- Rail: a little more air at Pi's own width: 36px rows on a desktop, a small gap between the pinned rows, the sessions and the places, and quieter icons. Dragging it still sets your own width.
 - Selected text: a warm grey instead of the browser's blue.
 
 It adds no fields, stores nothing and hides no control.

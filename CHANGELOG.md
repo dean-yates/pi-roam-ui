@@ -1,3 +1,9 @@
+## [0.1.1]
+
+### Changed
+
+- The rail is calmer: Pi's own width back, so names are cut less; 36px rows on a desktop; a small gap between the pinned rows, the sessions and the places; quieter icons.
+
 ## [0.1.0]
 
 ### Added

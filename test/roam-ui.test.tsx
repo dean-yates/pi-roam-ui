@@ -26,8 +26,6 @@ it("paints the paper palette and the reading tokens, and obeys Pi's own Dark cho
 	assert.equal(token("--semantic-dimension-size-max-width-content-medium"), "38rem");
 	assert.equal(token("--semantic-dimension-size-max-width-text"), "38rem");
 	assert.equal(token("--semantic-typography-prose-primary-font-size"), "1.0625rem");
-	// pi.coding's own width variable: if Pi renames it, the rail returns to Pi's default width and nothing else changes.
-	assert.equal(token("--rail-width"), "16.5rem");
 	// The person's own Dark choice (data-color-scheme="dark") puts the dark block in.
 	document.documentElement.dataset.colorScheme = "dark";
 	await waitFor(() => assert.equal(ink(), "rgb(206, 205, 195)"));
